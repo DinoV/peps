@@ -385,10 +385,11 @@ Lazy import mechanism
 
 When an import is lazy, ``__lazy_import__`` is called instead of
 ``__import__``. ``__lazy_import__`` has the same function signature as
-``__import__``. It adds the module name to ``sys.lazy_modules``, a set of
-fully-qualified module names which have been lazily imported at some point
-(primarily for diagnostics and introspection), and returns a
-:class:`!types.LazyImportType` object for the module.
+``__import__``. It updates ``sys.lazy_modules`` which is a dictionary from
+parent module to a set of subpackages or values imported from it which
+have been lazily imported at some point (primarily for diagnostics and
+introspection), and returns a :class:`!types.LazyImportType` object for
+the module.
 
 The implementation of ``from ... import`` (the ``IMPORT_FROM`` bytecode
 implementation) checks if the module it's fetching from is a lazy module
@@ -399,7 +400,7 @@ The end result of this process is that lazy imports (regardless of how they
 are enabled) result in lazy objects being assigned to global variables.
 
 Lazy module objects do not appear in ``sys.modules``, they're just listed in
-the ``sys.lazy_modules`` set. Under normal operation lazy objects should only
+the ``sys.lazy_modules``. Under normal operation lazy objects should only
 end up stored in global variables, and the common ways to access those
 variables (regular variable access, module attributes) will resolve lazy
 imports (reify) and replace them when they're accessed.
@@ -523,8 +524,8 @@ Bytecode and adaptive specialization
 -------------------------------------
 
 Lazy imports are implemented through modifications to four bytecode
-instructions: ``IMPORT_NAME``, ``IMPORT_FROM``, ``LOAD_GLOBAL``, and
-``LOAD_NAME``.
+instructions: ``IMPORT_NAME``, ``IMPORT_FROM``, ``LOAD_GLOBAL``,
+``LOAD_NAME`` and ``LOAD_FROM_DICT_OR_GLOBALS``.
 
 The ``lazy`` syntax sets a flag in the ``IMPORT_NAME`` instruction's oparg
 (``oparg & 0x01``). The interpreter checks this flag and calls
